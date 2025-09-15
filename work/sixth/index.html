@@ -16,6 +16,79 @@
   <script src="../../common/js/jquery.js"></script>
   <script>
     // 回答はここに書いてね
+
+$(function(){
+
+let reHtml = $('#wrapper').html();
+
+ $('#wrapper') .on('click','#pokemon_search',function(){
+  let random =Math.floor(Math.random()*151)+1;
+
+  $.ajax({
+    url:`https://pokeapi.co/api/v2/pokemon/${random}`,
+    method:'GET'
+  }).done(function(res){
+    let name = res.name;
+    let image = res.sprites.front_default;
+    let speciesurl = res.species.url;
+
+    $.ajax({
+      url:speciesurl,
+      method:'GET'
+    }).done(function(speciesRes){
+      let japaneseName = speciesRes.names.find(name => name.language.name === 'ja-Hrkt').name;
+
+       let encountHtml =
+  `
+    <p class="name">${japaneseName}</p>
+    <div>
+      <img class="img" src="${image}" alt="ポケモンの画像">
+    </div>
+    <div>
+      <button class="btn" id="catch">捕まえる</button>
+      <button class="btn" data-js="reset">逃げる</button>
+    </div>
+  `;
+  $('#wrapper').html(encountHtml);
+  });
+    });
+ });
+
+$('#wrapper').on('click','#catch',function(){
+  let catch_pokemon = Math.random() < 0.5;
+
+  if(catch_pokemon){
+    $.ajax({
+      url:'https://pokeapi.co/api/v2/item/4',
+      method:'GET'
+    }).done(function(res){
+      let ball =res.sprites.default;
+      let doneHtml =
+  `
+    <p class="name">ゲットしました</p>
+    <div>
+      <img class="img" src="${ball}" alt="モンスターボール">
+    </div>
+    <button class="btn" data-js="reset">戻る</button>
+  `;
+  $('#wrapper').html(doneHtml);
+    });
+  }else{
+     let failHtml =
+  `
+    <p class="text">逃げられてしまった...</p>
+    <button class="btn mt" data-js="reset">戻る</button>
+  `;
+  $('#wrapper').html(failHtml);
+  }
+});
+
+$('#wrapper').on('click','[data-js="reset"]',function (){
+  $('#wrapper').html(reHtml);
+});
+
+});
+
   </script>
 </body>
 </html>
